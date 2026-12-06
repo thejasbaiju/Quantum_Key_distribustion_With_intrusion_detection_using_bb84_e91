@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QKD experiment console</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101c24;color:#ecf3f6;font:1rem/1.55 "Segoe UI",sans-serif}
+main{max-width:960px;margin:auto;padding:4vw 20px}header{border-bottom:1px solid #47606e;margin-bottom:2rem}
+h1{font-size:clamp(2rem,6vw,3.3rem);letter-spacing:-.04em;margin:.25rem 0}h2{font-size:1.2rem}
+small{color:#9cded0}section,dialog{background:#1b2c37;padding:1.35rem;border:1px solid #48606c;border-radius:10px;color:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin:1rem 0}
+button,select,input{font:inherit;padding:.55rem .85rem;border:1px solid #73919b;border-radius:5px;margin:.3rem 0}
+button{background:#a3ead6;color:#132721;font-weight:600;cursor:pointer}button:disabled{opacity:.5}
+label{display:block;margin:.5rem 0}dialog{width:min(92vw,450px);color:#edf4f7}dialog::backdrop{background:#091119db}
+output{display:block;color:#adebd8;font-size:1.15rem;font-weight:600}#sid{overflow-wrap:anywhere}#status{min-height:1.6em}
+</style>
+<main><header><small>Quantum key distribution · Local Aer</small><h1>Experiment console</h1>
+<p>Run a session and inspect the evidence before revealing the channel condition.</p></header>
+<button id="setup">Set up experiment</button> <button id="reveal" disabled>Reveal scenario</button>
+<p id="status" role="status">Ready for a session.</p>
+<section><h2>Session measurement</h2><output id="metric">Awaiting measurement</output><p id="bounds"></p><small id="sid"></small></section>
+<div class="grid"><section><h2>Detector decision</h2><output id="decision">—</output><p id="reason"></p></section>
+<section><h2>ML diagnosis</h2><output id="diagnosis">—</output><p id="explanation"></p></section>
+<section><h2>Chat outcome</h2><output id="chat">—</output><p id="processing"></p></section></div>
+<dialog id="settings"><form id="form"><h2>Private experiment setup</h2>
+<p>Choose the condition before sharing the results screen.</p>
+<label>Protocol <select id="protocol"><option>BB84</option><option>E91</option></select></label>
+<label>Channel condition <select id="scenario"></select></label>
+<label id="messageLabel">Message to Bob <input id="message" maxlength="500" value="Hello Bob"></label>
+<button>Run experiment</button> <button type="button" id="cancel">Cancel</button></form></dialog>
+</main><script>
+const el=id=>document.getElementById(id), write=(id,s)=>el(id).textContent=s;
+let sid=null;
+function options(){
+ const bb=el('protocol').value==='BB84';
+ const names=bb?['clean','intercept_resend','bit_flip','phase_flip','readout','breidbart']:['clean','intercept_resend'];
+ el('scenario').replaceChildren(...names.map(v=>new Option(v.replaceAll('_',' '),v)));
+ el('messageLabel').hidden=!bb;
+}
+async function post(path,data){
+ const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const d=await r.json();if(!r.ok)throw Error(d.error);return d;
+}
+options();el('protocol').onchange=options;el('setup').onclick=()=>el('settings').showModal();
+el('cancel').onclick=()=>el('settings').close();
+el('form').onsubmit=async e=>{
+ e.preventDefault();const data={protocol:el('protocol').value,scenario:el('scenario').value,message:el('message').value};
+ el('settings').close();el('scenario').selectedIndex=0;el('setup').disabled=el('reveal').disabled=true;sid=null;
+ for(const id of ['metric','bounds','sid','decision','reason','diagnosis','explanation','chat','processing'])write(id,'');
+ write('status','Running a fresh Aer session…');
+ try{const d=await post('/run',data);sid=d.session_id;
+ const fmt=x=>d.metric==='QBER'?(100*x).toFixed(2)+'%':x.toFixed(3);
+ write('metric',d.protocol+' · '+d.metric+' '+fmt(d.value));
+ write('bounds','Confidence bounds '+fmt(d.lower)+' – '+fmt(d.upper)+' | Threshold '+fmt(d.threshold));
+ write('sid','Session '+sid);write('decision',d.verdict+' → '+d.action);write('reason',d.reason);
+ write('diagnosis',d.diagnosis);write('explanation',d.explanation);write('chat',d.chat);write('processing',d.processing_reason||'');
+ write('status','Session complete. Scenario hidden.');el('reveal').disabled=false;
+ }catch(err){write('status',err.message)}finally{el('setup').disabled=false}
+};
+el('reveal').onclick=async()=>{const id=sid;try{const d=await post('/reveal',{id});if(id===sid){write('status','Revealed scenario · '+d.scenario.replaceAll('_',' '));el('reveal').disabled=true}}catch(err){write('status',err.message)}};
+</script></html>

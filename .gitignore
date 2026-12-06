@@ -28,3 +28,5 @@ htmlcov/
 # Logs
 *.log
 logs/
+web/node_modules/
+web/dist/

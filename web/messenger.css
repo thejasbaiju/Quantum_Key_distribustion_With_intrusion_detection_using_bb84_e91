@@ -1,0 +1,21 @@
+.messenger{display:grid;grid-template-columns:minmax(180px,22%) minmax(260px,1fr) minmax(215px,24%);height:100dvh;background:#eff5f2;color:#16372f}
+.messenger section{min-width:0}.messenger small{color:#55726a}.roster,.keypanel{padding:24px 18px;overflow:auto;background:#fff}.roster{border-right:1px solid #ceded8}.mess-brand{display:flex;align-items:center;gap:10px;font-size:1.5rem;font-weight:750;letter-spacing:-.05em}.roster h2{margin:30px 0 15px}.roster input,.keypanel input,.lobby input{width:100%;min-width:0}.roster button{display:flex;align-items:center;gap:10px;border:0;text-align:left;width:100%;margin:5px 0}.roster .selected{background:#d9f5e9;color:#085747}.roster i{font-style:normal;border-radius:50%;background:#d8ebe4;padding:5px 10px}.roster small,.keypanel>small{display:block;font-size:.77rem;letter-spacing:.12em;margin:22px 0 10px}
+.thread{display:flex;flex-direction:column;min-height:0;background:radial-gradient(#c2d7cf 1px,transparent 1px) 0 0/17px 17px,#eff5f2}.thread header,.thread form{padding:18px 24px;background:#fafdfb;border-bottom:1px solid #d0dfd8}.thread form{display:flex;gap:8px;border-top:1px solid #d0dfd8}.thread input{min-width:0;flex:1}.thread form button{background:#126c56;color:#fff}.bubbles{overflow:auto;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px}.bubbles article{background:white;max-width:85%;padding:9px 13px;border-radius:2px 13px 13px;box-shadow:0 1px 3px #213e3220;overflow-wrap:anywhere}.bubbles article.mine{align-self:flex-end;background:#cdf4df;border-radius:13px 2px 13px 13px}.bubbles b,.bubbles time{font-size:.78rem;color:#336453}.bubbles time{display:block;text-align:right}.empty{margin:auto;color:#44675a;background:#eff5f2;padding:8px}.keypanel{border-left:1px solid #ceded8}.keypanel ul{list-style:none;padding:15px 0;line-height:2;border-block:1px solid #dde8e2}.keypanel button{width:100%;margin:4px 0}.keypanel p{font-size:.94rem}.keypanel [role=status]{font-weight:700}.lobby{max-width:640px;margin:auto}.lobby form{margin-top:18px;display:flex;gap:8px}.lobby button{white-space:nowrap}
+.phone-switch{display:none}
+@media(max-width:760px){
+  .messenger{height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+  .phone-switch{display:flex;gap:4px;padding:6px 10px;background:#16372f}
+  .phone-switch button{flex:1;min-height:44px;border:0;background:transparent;color:#fff}
+  .phone-switch button[aria-pressed=true]{background:#cdf4df;color:#16372f}
+  .messenger .roster,.messenger .thread,.messenger .keypanel{display:none;min-height:0}
+  .messenger[data-pane=chat] .thread{display:flex}
+  .messenger[data-pane=members] .roster,.messenger[data-pane=security] .keypanel{display:block;overflow:auto}
+  .thread header,.thread form,.bubbles{padding:12px}
+  .thread header h2,.roster button,.keypanel{overflow-wrap:anywhere}
+  .thread form{padding-bottom:max(12px,env(safe-area-inset-bottom));gap:5px}
+  .thread form input,.messenger input,.lobby input{font-size:16px}
+  .messenger button,.lobby button{min-height:44px}
+  .lobby form{flex-wrap:wrap}.lobby input{min-width:0}
+  .messenger .bubbles article{max-width:92%}
+}
+.roominvite{padding-block:10px}.roominvite input{margin-block:6px}.lobby .joinlink{border-top:1px solid #d0dfd8;padding-top:18px;align-items:end;flex-wrap:wrap}.joinlink label{flex:1;min-width:180px}.chatfile img{display:block;max-width:min(240px,100%);max-height:220px;object-fit:contain;border-radius:8px;margin:6px 0}.chatfile a{color:#084f42}.filedraft{background:#e0eee8;padding:8px 18px;overflow-wrap:anywhere}.filedraft button{padding:4px 8px}
