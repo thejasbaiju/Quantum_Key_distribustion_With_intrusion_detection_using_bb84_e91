@@ -1,0 +1,7 @@
+scenario,bit_flip,clean,phase_flip,unresolved
+bit_flip,12,0,0,0
+breidbart,0,0,0,12
+clean,0,12,0,0
+intercept_resend,0,0,0,12
+phase_flip,0,0,12,0
+readout,0,0,0,12

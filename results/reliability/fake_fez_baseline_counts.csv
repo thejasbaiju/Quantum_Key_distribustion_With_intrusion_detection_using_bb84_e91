@@ -1,0 +1,7 @@
+backend,protocol,attack,added_readout,interception,ABORT,INCONCLUSIVE,SECURE
+fake_fez,BB84,none,0,0.0,0,0,5
+fake_fez,BB84,random,0,0.5,0,5,0
+fake_fez,BB84,random,0,1.0,5,0,0
+fake_fez,E91,none,0,0.0,0,0,5
+fake_fez,E91,random,0,0.5,0,5,0
+fake_fez,E91,random,0,1.0,5,0,0

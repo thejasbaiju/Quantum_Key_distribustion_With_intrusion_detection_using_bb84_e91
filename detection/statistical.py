@@ -36,6 +36,10 @@ def sample_check_bits(alice_key, bob_key, sample_size, rng=None):
 
     generator = rng if rng is not None else random
     check_indices = sorted(generator.sample(range(len(alice_key)), sample_size))
+    return _split_disclosed(alice_key, bob_key, check_indices)
+
+
+def _split_disclosed(alice_key, bob_key, check_indices):
     check_set = set(check_indices)
 
     alice_check = [alice_key[i] for i in check_indices]
@@ -71,7 +75,11 @@ def bb84_statistical_test(
     _validate_probability(threshold, "threshold")
     _validate_probability(alpha, "alpha")
     sample = sample_check_bits(alice_key, bob_key, sample_size, rng=rng)
+    return _bb84_decision(sample, threshold, alpha)
 
+
+def _bb84_decision(sample, threshold, alpha):
+    sample_size = len(sample["alice_check"])
     errors = sum(a != b for a, b in zip(sample["alice_check"], sample["bob_check"]))
     estimate = errors / sample_size
     radius = math.sqrt(math.log(1 / alpha) / (2 * sample_size))
@@ -112,12 +120,30 @@ def bb84_statistical_test(
     }
 
 
+def adaptive_bb84(alice_key, bob_key, looks=(256,512,1024), threshold=.11, alpha=.01, rng=None):
+    """Predeclared nested looks with a union bound over both tails and all looks."""
+    _validate_probability(alpha, "alpha")
+    _validate_probability(threshold, "threshold")
+    if len(alice_key)!=len(bob_key) or not looks or any(type(n) is not int for n in looks):
+        raise ValueError("Expected paired keys and integer look sizes")
+    if not 0 < looks[0] or list(looks)!=sorted(set(looks)) or looks[-1]>len(alice_key):
+        raise ValueError("Looks must increase and fit the available sifted bits")
+    indices=(rng or random).sample(range(len(alice_key)),looks[-1])
+    for k in looks:
+        sample=_split_disclosed(alice_key,bob_key,sorted(indices[:k]))
+        result=_bb84_decision(sample, threshold, alpha/(2*len(looks)))
+        if result["decision"]!=INCONCLUSIVE:
+            break
+    result.update(alpha=alpha,confidence=1-alpha,bound_method="two-tail Hoeffding over planned looks")
+    return result
+
+
 def e91_statistical_test(correlations, shots_per_setting, alpha=0.01):
     """Test whether a CHSH violation remains after statistical uncertainty.
 
     ``correlations`` must be ordered as E(a,b), E(a,b'), E(a',b), E(a',b').
     Each correlation is the mean of outcomes in [-1, 1].  A union bound gives
-    simultaneous one-sided Hoeffding bounds across all four settings.
+    simultaneous two-sided Hoeffding bounds across all four settings.
     """
 
     _validate_probability(alpha, "alpha")
@@ -136,7 +162,8 @@ def e91_statistical_test(correlations, shots_per_setting, alpha=0.01):
 
     # The correlation samples lie in [-1, 1] (range length 2).  Allocate the
     # total error probability equally across the four CHSH settings.
-    radii = [math.sqrt(2 * math.log(4 / alpha) / n) for n in shots]
+    # |S| can select either sign after observation: cover both tails.
+    radii = [math.sqrt(2 * math.log(8 / alpha) / n) for n in shots]
     chsh = values[0] - values[1] + values[2] + values[3]
     uncertainty = sum(radii)
     lower = max(0.0, abs(chsh) - uncertainty)
@@ -162,7 +189,7 @@ def e91_statistical_test(correlations, shots_per_setting, alpha=0.01):
         "chsh": chsh,
         "alpha": alpha,
         "confidence": 1 - alpha,
-        "bound_method": "simultaneous one-sided Hoeffding",
+        "bound_method": "simultaneous two-sided Hoeffding",
         "setting_radii": radii,
         "uncertainty": uncertainty,
         "lower_bound": lower,

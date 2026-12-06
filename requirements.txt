@@ -5,3 +5,5 @@ numpy
 pandas
 matplotlib
 pytest
+cryptography>=50.0.0
+scikit-learn

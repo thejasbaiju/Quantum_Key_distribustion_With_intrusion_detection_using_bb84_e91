@@ -1,0 +1,13 @@
+|--- z_qber <= 0.00355
+|   |--- x_qber <= 0.01695
+|   |   |--- class: clean
+|   |--- x_qber >  0.01695
+|   |   |--- class: phase_flip
+|--- z_qber >  0.00355
+|   |--- x_qber <= 0.00368
+|   |   |--- class: bit_flip
+|   |--- x_qber >  0.00368
+|   |   |--- x_count <= 135.50000
+|   |   |   |--- class: breidbart
+|   |   |--- x_count >  135.50000
+|   |   |   |--- class: intercept_resend
